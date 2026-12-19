@@ -1,0 +1,19 @@
+import dotenv from "dotenv";
+
+dotenv.config({ quiet: true });
+
+const required = (key: string): string => {
+  const value = process.env[key];
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${key}`);
+  }
+  return value;
+};
+
+export const env = {
+  nodeEnv: process.env.NODE_ENV ?? "development",
+  port: Number(process.env.PORT ?? 5000),
+  mongodbUri: required("MONGODB_URI"),
+  dbName: process.env.DB_NAME ?? "pixelmart",
+  clientUrl: required("CLIENT_URL"),
+};
