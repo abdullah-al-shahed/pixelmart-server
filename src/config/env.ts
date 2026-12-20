@@ -16,4 +16,6 @@ export const env = {
   mongodbUri: required("MONGODB_URI"),
   dbName: process.env.DB_NAME ?? "pixelmart",
   clientUrl: required("CLIENT_URL"),
+  authUrl: required("BETTER_AUTH_URL").replace(/\/$/, ""),
+  
 };
