@@ -11,4 +11,5 @@ router.get("/health", (_req, res) => {
 router.use("/users", usersRoutes);
 router.use("/categories", categoriesRoutes);
 router.use("/products", productsRoutes);
+
 export default router;
