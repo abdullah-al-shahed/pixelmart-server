@@ -45,7 +45,7 @@ async function hasPurchased(buyerId: string, productId: ObjectId) {
 }
 
 // product-এর avgRating ও reviewCount নতুন করে হিসাব
-async function recalcProduct(productId: ObjectId) {
+export async function recalcProduct(productId: ObjectId) {
   const [agg] = await reviews()
     .aggregate([
       { $match: { productId, status: "visible" } },

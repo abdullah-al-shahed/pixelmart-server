@@ -6,6 +6,7 @@ import {
   SAFE_PAYMENT_FIELDS,
   findPaymentByOrder,
 } from "../payments/payments.query";
+import { recalcProduct } from "../reviews/reviews.service";
 
 const ROLES = ["buyer", "seller", "admin"];
 const USER_STATUSES = ["active", "blocked"];
@@ -181,4 +182,82 @@ export async function listPayments(query: Record<string, unknown>) {
     col.distinct("status"),
   ]);
   return { items, pagination: meta(page, limit, total), statuses };
+}
+/* ---------- Reviews moderation ---------- */
+
+export async function listReviews(query: Record<string, unknown>) {
+  const { page, limit, skip } = paging(query);
+  const match: Filter<Document> = {};
+
+  const search = toStr(query.search);
+  if (search) {
+    const rx = new RegExp(escapeRegex(search), "i");
+    match.$or = [{ comment: rx }, { buyerName: rx }];
+  }
+  const status = toStr(query.status);
+  if (status === "visible" || status === "removed") match.status = status;
+
+  const col = getDB().collection("reviews");
+  const [items, total] = await Promise.all([
+    col
+      .aggregate([
+        { $match: match },
+        { $sort: { createdAt: -1, _id: -1 } },
+        { $skip: skip },
+        { $limit: limit },
+        {
+          $lookup: {
+            from: "products",
+            localField: "productId",
+            foreignField: "_id",
+            as: "product",
+          },
+        },
+        {
+          $addFields: {
+            productName: { $ifNull: [{ $first: "$product.name" }, "Deleted product"] },
+          },
+        },
+        { $project: { product: 0, buyerId: 0 } },
+      ])
+      .toArray(),
+    col.countDocuments(match),
+  ]);
+  return { items, pagination: meta(page, limit, total) };
+}
+
+export async function removeReview(id: string, body: unknown) {
+  if (!ObjectId.isValid(id)) throw new ApiError(400, "Invalid review id");
+  const reason = toStr((body as Record<string, unknown> | undefined)?.reason);
+  if (reason.length < 5 || reason.length > 300) {
+    throw new ApiError(400, "A reason of 5 to 300 characters is required");
+  }
+
+  const col = getDB().collection("reviews");
+  const _id = new ObjectId(id);
+  const review = await col.findOne({ _id });
+  if (!review) throw new ApiError(404, "Review not found");
+  if (review.status === "removed") throw new ApiError(400, "Review is already removed");
+
+  await col.updateOne(
+    { _id },
+    { $set: { status: "removed", removedReason: reason, removedAt: new Date() } }
+  );
+  await recalcProduct(review.productId as ObjectId);
+  return { _id };
+}
+
+export async function restoreReview(id: string) {
+  if (!ObjectId.isValid(id)) throw new ApiError(400, "Invalid review id");
+  const col = getDB().collection("reviews");
+  const _id = new ObjectId(id);
+  const review = await col.findOne({ _id });
+  if (!review) throw new ApiError(404, "Review not found");
+
+  await col.updateOne(
+    { _id },
+    { $set: { status: "visible" }, $unset: { removedReason: "", removedAt: "" } }
+  );
+  await recalcProduct(review.productId as ObjectId);
+  return { _id };
 }
