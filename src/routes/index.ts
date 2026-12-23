@@ -5,7 +5,10 @@ import productsRoutes from "../modules/products/products.route";
 import sellerApplicationsRoutes from "../modules/sellerApplications/sellerApplications.route";
 import adminProductsRoutes from "../modules/products/products.admin.route";
 import uploadsRoutes from "../modules/uploads/uploads.route";
+import checkoutRoutes from "../modules/orders/checkout.route";
+import ordersRoutes from "../modules/orders/orders.route";
 const router = Router();
+
 
 router.get("/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
@@ -17,5 +20,7 @@ router.use("/products", productsRoutes);
 router.use("/seller-applications", sellerApplicationsRoutes);
 router.use("/admin/products", adminProductsRoutes);
 router.use("/uploads", uploadsRoutes);
+router.use("/checkout", checkoutRoutes);
+router.use("/orders", ordersRoutes);
 
 export default router;

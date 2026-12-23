@@ -56,6 +56,7 @@ export const createSignedUpload = async (
     .from(bucket)
     .createSignedUploadUrl(path);
   if (error || !data) {
+    console.error("🔥 SUPABASE ERROR:", error);
     throw new ApiError(502, "Could not prepare the upload. Please try again.");
   }
 

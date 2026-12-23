@@ -2,11 +2,12 @@ import app from "./app";
 import { env } from "./config/env";
 import { connectDB } from "./config/db";
 import { ensureProductIndexes } from "./modules/products/products.indexes";
-
+import { ensureOrderIndexes } from "./modules/orders/orders.indexes";
 const start = async () => {
   try {
     await connectDB();
     await ensureProductIndexes();
+    await ensureOrderIndexes();
     app.listen(env.port, () => {
       console.log(`Server running on port ${env.port}`);
     });

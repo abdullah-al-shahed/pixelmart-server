@@ -17,6 +17,11 @@ export const env = {
   dbName: process.env.DB_NAME ?? "pixelmart",
   clientUrl: required("CLIENT_URL"),
   authUrl: required("BETTER_AUTH_URL").replace(/\/$/, ""),
-  supabaseUrl: required("SUPABASE_URL").replace(/\/$/, ""),
+    supabaseUrl: required("SUPABASE_URL")
+    .trim()
+    .replace(/\/(rest|storage|auth)\/v1.*$/, "")
+    .replace(/\/+$/, ""),
   supabaseServiceKey: required("SUPABASE_SERVICE_ROLE_KEY"),
+  stripeSecretKey: required("STRIPE_SECRET_KEY"),
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? "",
 };
