@@ -3,8 +3,10 @@ import { env } from "./config/env";
 import { connectDB } from "./config/db";
 import { ensureProductIndexes } from "./modules/products/products.indexes";
 import { ensureOrderIndexes } from "./modules/orders/orders.indexes";
+import { ensureReviewIndexes } from "./modules/reviews/reviews.service";
 const start = async () => {
   try {
+    await ensureReviewIndexes();
     await connectDB();
     await ensureProductIndexes();
     await ensureOrderIndexes();

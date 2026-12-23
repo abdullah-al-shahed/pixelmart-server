@@ -8,9 +8,9 @@ import uploadsRoutes from "../modules/uploads/uploads.route";
 import checkoutRoutes from "../modules/orders/checkout.route";
 import ordersRoutes from "../modules/orders/orders.route";
 import downloadsRouter from "../modules/downloads/downloads.route";
+import reviewsRouter from "../modules/reviews/reviews.route";
 
 const router = Router();
-
 
 router.get("/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
@@ -25,5 +25,6 @@ router.use("/uploads", uploadsRoutes);
 router.use("/checkout", checkoutRoutes);
 router.use("/orders", ordersRoutes);
 router.use("/downloads", downloadsRouter);
+router.use("/reviews", reviewsRouter);
 
 export default router;
