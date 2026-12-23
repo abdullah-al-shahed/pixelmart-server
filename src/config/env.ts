@@ -17,5 +17,6 @@ export const env = {
   dbName: process.env.DB_NAME ?? "pixelmart",
   clientUrl: required("CLIENT_URL"),
   authUrl: required("BETTER_AUTH_URL").replace(/\/$/, ""),
-  
+  supabaseUrl: required("SUPABASE_URL").replace(/\/$/, ""),
+  supabaseServiceKey: required("SUPABASE_SERVICE_ROLE_KEY"),
 };

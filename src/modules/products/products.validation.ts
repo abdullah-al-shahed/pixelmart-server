@@ -1,11 +1,16 @@
 import { ObjectId } from "mongodb";
+import { env } from "../../config/env";
 import { getDB } from "../../config/db";
+import { BUCKETS } from "../../config/supabase";
 import { ApiError } from "../../utils/ApiError";
 import { slugify } from "../../utils/slugify";
-import { isHttpUrl, toStr } from "../../utils/validators";
-
-export const FILE_TYPES = ["HTML", "ZIP", "FIG", "PSD", "AI", "PNG", "SVG", "PDF", "PPTX"];
-const MAX_FILE_MB = 200;
+import { toStr } from "../../utils/validators";
+import {
+  FILE_TYPES,
+  MAX_FILE_BYTES,
+  formatBytes,
+} from "../uploads/uploads.config";
+import { getStoredFileSize } from "../uploads/uploads.service";
 
 export interface ParsedProduct {
   name: string;
@@ -34,15 +39,8 @@ const toList = (value: unknown): string[] => {
   return [];
 };
 
-const sizeToMb = (label: string): number | null => {
-  const m = /^(\d+(?:\.\d+)?)\s?(KB|MB|GB)$/i.exec(label);
-  if (!m) return null;
-  const n = Number(m[1]);
-  const unit = String(m[2]).toUpperCase();
-  if (unit === "KB") return n / 1024;
-  if (unit === "GB") return n * 1024;
-  return n;
-};
+const imageBase = (sellerId: string) =>
+  `${env.supabaseUrl}/storage/v1/object/public/${BUCKETS.images}/images/${sellerId}/`;
 
 export const parseProductInput = async (
   sellerId: string,
@@ -72,17 +70,18 @@ export const parseProductInput = async (
     throw new ApiError(400, "Full description must be 50 to 5000 characters");
   }
 
+  const base = imageBase(sellerId);
   const thumbnail = toStr(input.thumbnail);
-  if (!isHttpUrl(thumbnail)) {
-    throw new ApiError(400, "A valid thumbnail image is required");
+  if (!thumbnail.startsWith(base)) {
+    throw new ApiError(400, "Please upload a thumbnail image");
   }
 
   const previewImages = toList(input.previewImages);
   if (previewImages.length < 1 || previewImages.length > 6) {
     throw new ApiError(400, "Add 1 to 6 preview images");
   }
-  if (!previewImages.every(isHttpUrl)) {
-    throw new ApiError(400, "Preview images must be valid links");
+  if (!previewImages.every((u) => u.startsWith(base))) {
+    throw new ApiError(400, "Preview images must be uploaded through PixelMart");
   }
 
   const price = Number(input.price);
@@ -92,10 +91,22 @@ export const parseProductInput = async (
 
   let discountPrice: number | undefined;
   const rawDiscount = input.discountPrice;
-  if (rawDiscount !== undefined && rawDiscount !== null && rawDiscount !== "" && Number(rawDiscount) !== 0) {
+  if (
+    rawDiscount !== undefined &&
+    rawDiscount !== null &&
+    rawDiscount !== "" &&
+    Number(rawDiscount) !== 0
+  ) {
     discountPrice = Number(rawDiscount);
-    if (!Number.isFinite(discountPrice) || discountPrice <= 0 || discountPrice >= price) {
-      throw new ApiError(400, "Discount price must be more than 0 and less than the regular price");
+    if (
+      !Number.isFinite(discountPrice) ||
+      discountPrice <= 0 ||
+      discountPrice >= price
+    ) {
+      throw new ApiError(
+        400,
+        "Discount price must be more than 0 and less than the regular price"
+      );
     }
   }
 
@@ -109,18 +120,20 @@ export const parseProductInput = async (
     throw new ApiError(400, `File type must be one of: ${FILE_TYPES.join(", ")}`);
   }
 
-  const fileSize = toStr(input.fileSize);
-  const mb = sizeToMb(fileSize);
-  if (mb === null) {
-    throw new ApiError(400, "File size must look like '24 MB'");
-  }
-  if (mb > MAX_FILE_MB) {
-    throw new ApiError(400, `File size cannot exceed ${MAX_FILE_MB} MB`);
-  }
-
   const fileKey = toStr(input.fileKey);
   if (!fileKey.startsWith(`files/${sellerId}/`) || fileKey.includes("..")) {
     throw new ApiError(400, "Please upload the product file first");
+  }
+  if (!fileKey.toLowerCase().endsWith(`.${fileType.toLowerCase()}`)) {
+    throw new ApiError(400, "The uploaded file does not match the selected file type");
+  }
+
+  const bytes = await getStoredFileSize(fileKey);
+  if (bytes === null) {
+    throw new ApiError(400, "Uploaded file not found. Please upload it again.");
+  }
+  if (bytes > MAX_FILE_BYTES) {
+    throw new ApiError(400, "Product files cannot be larger than 50 MB");
   }
 
   return {
@@ -138,7 +151,7 @@ export const parseProductInput = async (
     finalPrice: discountPrice ?? price,
     tags,
     fileType,
-    fileSize,
+    fileSize: formatBytes(bytes),
     fileKey,
   };
 };
