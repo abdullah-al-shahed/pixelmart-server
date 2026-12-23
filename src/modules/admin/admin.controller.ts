@@ -1,0 +1,35 @@
+import type { Request, Response } from "express";
+import * as service from "./admin.service";
+
+const q = (req: Request) => req.query as Record<string, unknown>;
+
+export async function users(req: Request, res: Response) {
+  const { items, pagination } = await service.listUsers(q(req));
+  res.json({ success: true, data: items, pagination });
+}
+
+export async function updateUser(req: Request, res: Response) {
+  const data = await service.updateUser(
+    req.user!.id,
+    String(req.params.id),
+    req.body
+  );
+  res.json({ success: true, data });
+}
+
+export async function orders(req: Request, res: Response) {
+  const { items, pagination } = await service.listOrders(q(req));
+  res.json({ success: true, data: items, pagination });
+}
+
+export async function orderDetail(req: Request, res: Response) {
+  res.json({
+    success: true,
+    data: await service.getOrderDetail(String(req.params.id)),
+  });
+}
+
+export async function payments(req: Request, res: Response) {
+  const { items, pagination, statuses } = await service.listPayments(q(req));
+  res.json({ success: true, data: items, pagination, statuses });
+}

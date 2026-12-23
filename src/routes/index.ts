@@ -9,9 +9,11 @@ import checkoutRoutes from "../modules/orders/checkout.route";
 import ordersRoutes from "../modules/orders/orders.route";
 import downloadsRouter from "../modules/downloads/downloads.route";
 import reviewsRouter from "../modules/reviews/reviews.route";
-import sellerRouter from "../modules/seller/seller.route";
+import adminRouter from "../modules/admin/admin.route";
 
 const router = Router();
+
+
 
 router.get("/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
@@ -22,11 +24,12 @@ router.use("/categories", categoriesRoutes);
 router.use("/products", productsRoutes);
 router.use("/seller-applications", sellerApplicationsRoutes);
 router.use("/admin/products", adminProductsRoutes);
+router.use("/admin", adminRouter);
 router.use("/uploads", uploadsRoutes);
 router.use("/checkout", checkoutRoutes);
 router.use("/orders", ordersRoutes);
 router.use("/downloads", downloadsRouter);
 router.use("/reviews", reviewsRouter);
-router.use("/seller", sellerRouter);
+
 
 export default router;
