@@ -7,6 +7,8 @@ import adminProductsRoutes from "../modules/products/products.admin.route";
 import uploadsRoutes from "../modules/uploads/uploads.route";
 import checkoutRoutes from "../modules/orders/checkout.route";
 import ordersRoutes from "../modules/orders/orders.route";
+import downloadsRouter from "../modules/downloads/downloads.route";
+
 const router = Router();
 
 
@@ -22,5 +24,6 @@ router.use("/admin/products", adminProductsRoutes);
 router.use("/uploads", uploadsRoutes);
 router.use("/checkout", checkoutRoutes);
 router.use("/orders", ordersRoutes);
+router.use("/downloads", downloadsRouter);
 
 export default router;
