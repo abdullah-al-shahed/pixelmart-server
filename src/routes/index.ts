@@ -10,6 +10,7 @@ import ordersRoutes from "../modules/orders/orders.route";
 import downloadsRouter from "../modules/downloads/downloads.route";
 import reviewsRouter from "../modules/reviews/reviews.route";
 import adminRouter from "../modules/admin/admin.route";
+import buyerRouter from "../modules/buyer/buyer.route";
 
 const router = Router();
 
@@ -30,6 +31,7 @@ router.use("/checkout", checkoutRoutes);
 router.use("/orders", ordersRoutes);
 router.use("/downloads", downloadsRouter);
 router.use("/reviews", reviewsRouter);
+router.use("/buyer", buyerRouter);
 
 
 export default router;

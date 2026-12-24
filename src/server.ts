@@ -6,8 +6,8 @@ import { ensureOrderIndexes } from "./modules/orders/orders.indexes";
 import { ensureReviewIndexes } from "./modules/reviews/reviews.service";
 const start = async () => {
   try {
-    await ensureReviewIndexes();
     await connectDB();
+    await ensureReviewIndexes();
     await ensureProductIndexes();
     await ensureOrderIndexes();
     app.listen(env.port, () => {
