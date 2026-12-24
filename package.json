@@ -11,6 +11,9 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
+   "engines": {
+    "node": "22.x"
+  },
   "type": "commonjs",
   "dependencies": {
     "@google/genai": "^3.12.0",

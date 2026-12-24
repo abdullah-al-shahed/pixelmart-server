@@ -5,8 +5,15 @@ import routes from "./routes";
 import { notFound } from "./middlewares/notFound";
 import { errorHandler } from "./middlewares/errorHandler";
 import { stripeWebhook } from "./modules/payments/stripeWebhook.controller";
+import { bootstrap } from "./config/bootstrap";
 
 const app = express();
+
+app.set("trust proxy", 1);
+
+app.use((_req, _res, next) => {
+  bootstrap().then(() => next(), next);
+});
 
 app.use(
   cors({
@@ -31,4 +38,4 @@ app.use("/api/v1", routes);
 app.use(notFound);
 app.use(errorHandler);
 
-export default app;
+export = app;
