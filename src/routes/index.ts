@@ -11,6 +11,8 @@ import downloadsRouter from "../modules/downloads/downloads.route";
 import reviewsRouter from "../modules/reviews/reviews.route";
 import adminRouter from "../modules/admin/admin.route";
 import buyerRouter from "../modules/buyer/buyer.route";
+import aiRouter from "../modules/ai/ai.route";
+import contactRouter from "../modules/contact/contact.route";
 
 const router = Router();
 
@@ -32,6 +34,7 @@ router.use("/orders", ordersRoutes);
 router.use("/downloads", downloadsRouter);
 router.use("/reviews", reviewsRouter);
 router.use("/buyer", buyerRouter);
-
+router.use("/ai", aiRouter);
+router.use("/contact", contactRouter);
 
 export default router;
