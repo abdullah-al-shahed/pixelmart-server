@@ -172,3 +172,43 @@ export async function listSellerReviews(sellerId: string) {
     productName: names.get(String(r.productId)) ?? "Unknown product",
   }));
 }
+
+export async function getSellerHighlights(sellerId: string) {
+  const db = getDB();
+  const ids: (string | ObjectId)[] = ObjectId.isValid(sellerId)
+    ? [sellerId, new ObjectId(sellerId)]
+    : [sellerId];
+
+  const products = await db
+    .collection("products")
+    .find({ sellerId: { $in: ids } }, { projection: { fileKey: 0 } })
+    .toArray();
+
+  let weighted = 0;
+  let reviewTotal = 0;
+  for (const p of products) {
+    const n = typeof p.reviewCount === "number" ? p.reviewCount : 0;
+    const a = typeof p.avgRating === "number" ? p.avgRating : 0;
+    weighted += a * n;
+    reviewTotal += n;
+  }
+
+  const bestSelling = products
+    .filter((p) => typeof p.totalSales === "number" && p.totalSales > 0)
+    .sort((a, b) => b.totalSales - a.totalSales)
+    .slice(0, 5)
+    .map((p) => ({
+      id: String(p._id),
+      name: p.name ?? p.title ?? "Untitled",
+      thumbnail:
+        p.thumbnail ?? p.image ?? (Array.isArray(p.images) ? p.images[0] : null) ?? null,
+      totalSales: p.totalSales,
+      price: p.finalPrice ?? p.price ?? 0,
+    }));
+
+  return {
+    avgRating: reviewTotal ? Math.round((weighted / reviewTotal) * 10) / 10 : 0,
+    reviewCount: reviewTotal,
+    bestSelling,
+  };
+}
