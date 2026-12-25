@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import * as service from "./reviews.service";
 
 export async function listForProduct(req: Request, res: Response) {
@@ -31,4 +31,16 @@ export async function update(req: Request, res: Response) {
 export async function remove(req: Request, res: Response) {
   await service.deleteReview(req.user!.id, String(req.params.id));
   res.json({ success: true });
+}
+export async function latestReviews(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const data = await service.getLatestReviews(8);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
 }

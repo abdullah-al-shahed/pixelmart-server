@@ -39,7 +39,7 @@ async function hasPurchased(buyerId: string, productId: ObjectId) {
         paymentStatus: "paid",
         "items.productId": { $in: [productId, productId.toString()] },
       },
-      { projection: { _id: 1 } }
+      { projection: { _id: 1 } },
     );
   return Boolean(order);
 }
@@ -61,7 +61,7 @@ export async function recalcProduct(productId: ObjectId) {
           avgRating: agg ? Math.round(agg.avg * 10) / 10 : 0,
           reviewCount: agg ? agg.count : 0,
         },
-      }
+      },
     );
 }
 
@@ -70,7 +70,7 @@ export async function listProductReviews(productId: string) {
   return reviews()
     .find(
       { productId: oid, status: "visible" },
-      { projection: { buyerId: 0, status: 0, removedReason: 0, productId: 0 } }
+      { projection: { buyerId: 0, status: 0, removedReason: 0, productId: 0 } },
     )
     .sort({ createdAt: -1 })
     .limit(50)
@@ -81,7 +81,7 @@ export async function getReviewStatus(buyerId: string, productId: string) {
   const oid = toOid(productId, "product id");
   const mine = await reviews().findOne(
     { productId: oid, buyerId },
-    { projection: { buyerId: 0 } }
+    { projection: { buyerId: 0 } },
   );
   const purchased = await hasPurchased(buyerId, oid);
   return { canReview: purchased && !mine, myReview: mine };
@@ -89,7 +89,7 @@ export async function getReviewStatus(buyerId: string, productId: string) {
 
 export async function createReview(
   user: { id: string; name: string },
-  body: unknown
+  body: unknown,
 ) {
   const b = (body ?? {}) as Record<string, unknown>;
   const productId = toOid(toStr(b.productId), "product id");
@@ -103,7 +103,10 @@ export async function createReview(
     throw new ApiError(403, "You cannot review your own product");
   }
   if (!(await hasPurchased(user.id, productId))) {
-    throw new ApiError(403, "Only buyers who purchased this product can review it");
+    throw new ApiError(
+      403,
+      "Only buyers who purchased this product can review it",
+    );
   }
 
   const now = new Date();
@@ -136,7 +139,7 @@ export async function updateReview(buyerId: string, id: string, body: unknown) {
 
   await reviews().updateOne(
     { _id },
-    { $set: { rating, comment, updatedAt: new Date() } }
+    { $set: { rating, comment, updatedAt: new Date() } },
   );
   await recalcProduct(existing.productId as ObjectId);
   return { _id };
@@ -149,4 +152,65 @@ export async function deleteReview(buyerId: string, id: string) {
 
   await reviews().deleteOne({ _id });
   await recalcProduct(existing.productId as ObjectId);
+}
+export async function getLatestReviews(limit = 8) {
+  const db = getDB();
+
+  return db
+    .collection("reviews")
+    .aggregate([
+      {
+        $match: {
+          status: { $ne: "removed" },
+          comment: { $type: "string", $ne: "" },
+        },
+      },
+      { $sort: { createdAt: -1 } },
+
+      //=======================
+      { $limit: limit },
+      {
+        $addFields: {
+          buyerOid: { $toObjectId: "$buyerId" },
+          productOid: { $toObjectId: "$productId" },
+        },
+      },
+      {
+        $lookup: {
+          from: "user",
+          localField: "buyerOid",
+          foreignField: "_id",
+          as: "buyer",
+        },
+      },
+      {
+        $lookup: {
+          from: "products",
+          localField: "productOid",
+          foreignField: "_id",
+          as: "product",
+        },
+      },
+
+      //========
+
+      { $unwind: "$buyer" },
+      { $unwind: "$product" },
+      { $match: { "product.status": "approved" } },
+      {
+        $project: {
+          _id: 0,
+          id: { $toString: "$_id" },
+          rating: 1,
+          comment: 1,
+          createdAt: 1,
+          reviewerName: "$buyer.name",
+          reviewerImage: "$buyer.image",
+          productId: { $toString: "$product._id" },
+          productTitle: "$product.title",
+          productSlug: "$product.slug",
+        },
+      },
+    ])
+    .toArray();
 }
