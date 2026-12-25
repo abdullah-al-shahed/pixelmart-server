@@ -14,6 +14,7 @@ import buyerRouter from "../modules/buyer/buyer.route";
 import aiRouter from "../modules/ai/ai.route";
 import contactRouter from "../modules/contact/contact.route";
 import sellersRoute from "../modules/sellers/sellers.route";
+import sellerRouter from "../modules/seller/seller.route";
 const router = Router();
 
 
@@ -37,5 +38,5 @@ router.use("/buyer", buyerRouter);
 router.use("/ai", aiRouter);
 router.use("/contact", contactRouter);
 router.use("/sellers", sellersRoute);
-
+router.use("/seller", sellerRouter);
 export default router;
