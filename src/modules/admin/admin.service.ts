@@ -181,7 +181,34 @@ export async function listPayments(query: Record<string, unknown>) {
     col.countDocuments(filter),
     col.distinct("status"),
   ]);
-  return { items, pagination: meta(page, limit, total), statuses };
+  
+  //return { items, pagination: meta(page, limit, total), statuses };
+  const extra = await col
+    .find({ _id: { $in: items.map((i) => i._id) } }, { projection: { orderId: 1 } })
+    .toArray();
+  const toOid = (v: unknown) =>
+    v instanceof ObjectId ? v : ObjectId.isValid(String(v)) ? new ObjectId(String(v)) : null;
+  const orderOids = extra.map((e) => toOid(e.orderId)).filter((v): v is ObjectId => v !== null);
+  const orders = orderOids.length
+    ? await getDB()
+        .collection("orders")
+        .find({ _id: { $in: orderOids } }, { projection: { buyerEmail: 1 } })
+        .toArray()
+    : [];
+  const emailByOrder = new Map(orders.map((o) => [String(o._id), o.buyerEmail as string]));
+  const orderIdByPayment = new Map(extra.map((e) => [String(e._id), toOid(e.orderId)]));
+
+  const enriched = items.map((p) => {
+    const oid = orderIdByPayment.get(String(p._id));
+    return {
+      ...p,
+      orderId: oid ? String(oid) : undefined,
+      buyerEmail: oid ? emailByOrder.get(String(oid)) : undefined,
+    };
+  });
+
+  return { items: enriched, pagination: meta(page, limit, total), statuses };
+
 }
 /* ---------- Reviews moderation ---------- */
 
