@@ -5,6 +5,10 @@ import { getAdminCharts } from "./admin.charts.service";
 
 const q = (req: Request) => req.query as Record<string, unknown>;
 
+export async function userDetail(req: Request, res: Response) {
+  res.json({ success: true, data: await service.getUserDetail(String(req.params.id)) });
+}
+
 export async function users(req: Request, res: Response) {
   const { items, pagination } = await service.listUsers(q(req));
   res.json({ success: true, data: items, pagination });

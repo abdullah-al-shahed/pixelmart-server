@@ -60,6 +60,47 @@ export async function listUsers(query: Record<string, unknown>) {
   ]);
   return { items, pagination: meta(page, limit, total) };
 }
+export async function getUserDetail(id: string) {
+  if (!ObjectId.isValid(id)) throw new ApiError(400, "Invalid user id");
+  const _id = new ObjectId(id);
+  const db = getDB();
+
+  const user = await db.collection("user").findOne(
+    { _id },
+    {
+      projection: {
+        name: 1, email: 1, role: 1, status: 1, image: 1, createdAt: 1,
+        "sellerProfile.displayName": 1, "sellerProfile.bio": 1,
+      },
+    },
+  );
+  if (!user) throw new ApiError(404, "User not found");
+
+  const ids: (string | ObjectId)[] = [id, _id];
+  const [orders, paid, products, reviews] = await Promise.all([
+    db.collection("orders").countDocuments({ buyerId: { $in: ids } }),
+    db
+      .collection("orders")
+      .aggregate([
+        { $match: { buyerId: { $in: ids }, paymentStatus: "paid" } },
+        { $group: { _id: null, spent: { $sum: "$total" }, count: { $sum: 1 } } },
+      ])
+      .toArray(),
+    db.collection("products").countDocuments({ sellerId: { $in: ids } }),
+    db.collection("reviews").countDocuments({ buyerId: { $in: ids } }),
+  ]);
+
+  return {
+    user,
+    stats: {
+      orders,
+      paidOrders: paid[0]?.count ?? 0,
+      totalSpent: paid[0]?.spent ?? 0,
+      products,
+      reviews,
+    },
+  };
+}
 
 export async function updateUser(adminId: string, targetId: string, body: unknown) {
   if (!ObjectId.isValid(targetId)) throw new ApiError(400, "Invalid user id");
@@ -181,7 +222,7 @@ export async function listPayments(query: Record<string, unknown>) {
     col.countDocuments(filter),
     col.distinct("status"),
   ]);
-  
+
   //return { items, pagination: meta(page, limit, total), statuses };
   const extra = await col
     .find({ _id: { $in: items.map((i) => i._id) } }, { projection: { orderId: 1 } })

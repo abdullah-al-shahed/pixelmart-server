@@ -6,6 +6,7 @@ const router = Router();
 router.use(verifyToken, verifyAdmin);
 
 router.get("/users", c.users);
+router.get("/users/:id", c.userDetail);
 router.patch("/users/:id", c.updateUser);
 router.get("/orders", c.orders);
 router.get("/orders/:id", c.orderDetail);
