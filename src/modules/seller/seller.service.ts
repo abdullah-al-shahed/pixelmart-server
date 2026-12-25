@@ -139,6 +139,7 @@ export async function listSales(sellerId: string) {
           buyerName: 1,
           productId: "$items.productId",
           name: "$items.name",
+          quantity: "$items.quantity",
           amount: "$items.finalPrice",
           commission: "$items.commission",
           net: "$items.netEarning",
