@@ -1,6 +1,7 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import * as service from "./admin.service";
 import { getAdminStats } from "./admin.stats.service";
+import { getAdminCharts } from "./admin.charts.service";
 
 const q = (req: Request) => req.query as Record<string, unknown>;
 
@@ -52,4 +53,12 @@ export async function removeReview(req: Request, res: Response) {
 export async function restoreReview(req: Request, res: Response) {
   const data = await service.restoreReview(String(req.params.id));
   res.json({ success: true, data });
+}
+export async function adminCharts(_req: Request, res: Response, next: NextFunction) {
+  try {
+    const data = await getAdminCharts();
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
 }

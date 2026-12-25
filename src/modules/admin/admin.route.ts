@@ -12,7 +12,9 @@ router.get("/orders/:id", c.orderDetail);
 router.get("/payments", c.payments);
 router.get("/stats", c.stats);
 router.get("/reviews", c.reviews);
+router.get("/charts", c.adminCharts);
 router.patch("/reviews/:id/remove", c.removeReview);
 router.patch("/reviews/:id/restore", c.restoreReview);
+
 
 export default router;
