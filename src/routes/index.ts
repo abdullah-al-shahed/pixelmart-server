@@ -13,7 +13,7 @@ import adminRouter from "../modules/admin/admin.route";
 import buyerRouter from "../modules/buyer/buyer.route";
 import aiRouter from "../modules/ai/ai.route";
 import contactRouter from "../modules/contact/contact.route";
-
+import sellersRoute from "../modules/sellers/sellers.route";
 const router = Router();
 
 
@@ -36,5 +36,6 @@ router.use("/reviews", reviewsRouter);
 router.use("/buyer", buyerRouter);
 router.use("/ai", aiRouter);
 router.use("/contact", contactRouter);
+router.use("/sellers", sellersRoute);
 
 export default router;
