@@ -207,7 +207,7 @@ export async function getLatestReviews(limit = 8) {
           reviewerName: "$buyer.name",
           reviewerImage: "$buyer.image",
           productId: { $toString: "$product._id" },
-          productTitle: "$product.title",
+          productTitle: "$product.name",
           productSlug: "$product.slug",
         },
       },
