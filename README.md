@@ -29,7 +29,6 @@ PixelMart Server is the Express + MongoDB backend for the PixelMart marketplace.
 - **Seller dashboard:** Seller sales stats, monthly net chart data, top products, sales list, seller review list, and seller highlights.
 - **Admin dashboard/management:** Admin user listing/detail/update, order listing/detail, payment listing, dashboard stats/charts, and review moderation (list/remove/restore).
 - **AI recommendation (Gemini):** Product recommendation endpoint that sends a catalog prompt to Gemini and returns matched approved products with reasons (rate-limited).
-- **Contact form:** Public contact endpoint that validates input and stores messages in MongoDB (rate-limited).
 
 ## Tech Stack
 

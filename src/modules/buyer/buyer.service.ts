@@ -11,8 +11,8 @@ function idVariants(id: string): (string | ObjectId)[] {
 export async function getBuyerStats(buyerId: string) {
   const db = getDB();
   const match = { buyerId: { $in: idVariants(buyerId) }, paymentStatus: "paid" };
-
-  const [totalsAgg, monthlyAgg, reviews, recent] = await Promise.all([
+  
+  const [totalsAgg, monthlyAgg, reviews, recent, downloads] = await Promise.all([
     db
       .collection("orders")
       .aggregate([
@@ -46,6 +46,33 @@ export async function getBuyerStats(buyerId: string) {
       .sort({ paidAt: -1 })
       .limit(3)
       .toArray(),
+      //==
+          db
+      .collection("orders")
+      .aggregate([
+        {
+          $match: {
+            buyerId: { $in: idVariants(buyerId) },
+            paymentStatus: "paid",
+            "items.lastDownloadedAt": { $exists: true },
+          },
+        },
+        { $unwind: "$items" },
+        { $match: { "items.lastDownloadedAt": { $exists: true } } },
+        { $sort: { "items.lastDownloadedAt": -1 } },
+        { $limit: 5 },
+        {
+          $project: {
+            _id: 0,
+            orderId: { $toString: "$_id" },
+            productId: { $toString: "$items.productId" },
+            name: "$items.name",
+            at: "$items.lastDownloadedAt",
+          },
+        },
+      ])
+      .toArray(),
+      //==
   ]);
 
   const t = totalsAgg[0];
@@ -68,6 +95,7 @@ export async function getBuyerStats(buyerId: string) {
       paidAt: o.paidAt as string,
       names: ((o.items ?? []) as { name: string }[]).map((i) => i.name),
     })),
+    downloads, //=====
   };
 }
 

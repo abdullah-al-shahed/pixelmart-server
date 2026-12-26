@@ -56,5 +56,15 @@ export async function createDownloadLink(
     throw new ApiError(502, "Could not create the download link");
   }
 
+  await db
+    .collection("orders")
+    .updateOne(
+      { _id: new ObjectId(orderId) },
+      { $set: { "items.$[it].lastDownloadedAt": new Date() } },
+      { arrayFilters: [{ "it.productId": { $in: [productId, new ObjectId(productId)] } }] }
+    )
+    .catch(() => undefined);
+    
+
   return { url: data.signedUrl, expiresIn: LINK_TTL_SECONDS };
 }

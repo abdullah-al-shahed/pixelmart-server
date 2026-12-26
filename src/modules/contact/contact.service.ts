@@ -1,7 +1,8 @@
-import { getDB } from "../../config/db";
 import { ApiError } from "../../utils/ApiError";
 import { isEmail, toStr } from "../../utils/validators";
 
+// Validates the contact form. Messages are intentionally not persisted,
+// so the database keeps its six core collections.
 export async function saveMessage(body: unknown) {
   const b = (body ?? {}) as Record<string, unknown>;
   const name = toStr(b.name);
@@ -14,8 +15,5 @@ export async function saveMessage(body: unknown) {
     throw new ApiError(400, "Message must be 10 to 1000 characters");
   }
 
-  const result = await getDB()
-    .collection("messages")
-    .insertOne({ name, email, message, createdAt: new Date() });
-  return { _id: result.insertedId };
+  return { received: true };
 }
