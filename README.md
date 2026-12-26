@@ -261,5 +261,9 @@ Confirmed in code:
 
 ## Admin Access
 
-Admin Email: abdullah.shahed@gmail.com
-Admin Password: 1234-Shahed
+The admin dashboard is protected and its credentials are not published in this repository.
+
+- **Course evaluators:** the admin credentials are provided in the project submission form.
+- **Recruiters and other reviewers:** if you would like to explore the admin dashboard, please email **alshahed.dev@gmail.com** with the subject "PixelMart admin access" and I will share a demo login.
+
+Buyer and seller features can be tried without admin access by registering a normal account on the live site.
